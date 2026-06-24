@@ -1,10 +1,10 @@
 # Implementation Tasks: Flox
 
 ## Phase 1: Core & Database (Drift)
-- [ ] 1.1 Setup Drift and `path_provider` dependencies.
-- [ ] 1.2 Create `NotebookEntity` and `SketchEntity` data classes.
-- [ ] 1.3 Create Drift Database schema with foreign keys (cascade delete).
-- [ ] 1.4 Implement Local Data Sources for SQLite and file storage.
+- [x] 1.1 Setup Drift and `path_provider` dependencies.
+- [x] 1.2 Create `NotebookEntity` and `SketchEntity` data classes.
+- [x] 1.3 Create Drift Database schema with foreign keys (cascade delete).
+- [x] 1.4 Implement Local Data Sources for SQLite and file storage.
 
 ## Phase 2: Domain & State Management (Riverpod)
 - [ ] 2.1 Implement `NotebookRepository` and `SketchRepository` interfaces.
