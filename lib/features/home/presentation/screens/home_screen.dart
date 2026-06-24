@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../notebooks/domain/entities/notebook_entity.dart';
 import '../../../notebooks/presentation/providers/notebooks_provider.dart';
+import '../../../viewer/presentation/screens/notebook_viewer_screen.dart';
 import '../widgets/home_bottom_bar.dart';
 import '../widgets/home_top_bar.dart';
 import '../widgets/notebook_carousel.dart';
@@ -28,8 +29,13 @@ class HomeScreen extends ConsumerWidget {
                       notebooks: notebooks,
                       onNotebookTap: (notebook) {
                         // Navegar al visor (Fase 4)
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Opening ${notebook.title}')),
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => NotebookViewerScreen(
+                              notebookId: notebook.id,
+                              notebookTitle: notebook.title,
+                            ),
+                          ),
                         );
                       },
                     ),
