@@ -26,7 +26,7 @@ class SketchRepositoryImpl implements SketchRepository {
   @override
   Future<void> addSketch(SketchEntity sketch, String sourceImagePath) async {
     // 1. Guardar la imagen físicamente (con compresión en el futuro)
-    final savedPath = await _storageService.saveImage(sourceImagePath, sketch.id);
+    final savedPath = await _storageService.saveCompressedImage(sourceImagePath);
     
     // 2. Insertar en la BD
     await _dao.insertSketch(SketchesCompanion.insert(

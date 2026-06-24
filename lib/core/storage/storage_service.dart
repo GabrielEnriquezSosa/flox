@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
@@ -103,8 +104,11 @@ class LocalStorageService implements StorageService {
     String destinationPath,
   ) async {
     // This is the production path — only reachable on real device/emulator.
-    // flutter_image_compress is not available in unit-test environments.
-    // The _compressOrCopy method handles the fallback.
-    return null;
+    final result = await FlutterImageCompress.compressAndGetFile(
+      sourcePath,
+      destinationPath,
+      quality: 85, // High quality as requested, but compressed
+    );
+    return result?.path;
   }
 }
