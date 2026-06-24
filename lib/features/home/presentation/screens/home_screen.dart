@@ -8,11 +8,45 @@ import '../widgets/home_bottom_bar.dart';
 import '../widgets/home_top_bar.dart';
 import '../widgets/notebook_carousel.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _currentNotebookIndex = 0;
+
+  Future<void> _confirmAndDelete(NotebookEntity notebook) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Notebook?'),
+        content: Text('Are you sure you want to delete "${notebook.title}"?\n\nThis will also delete all pages inside it. This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      ref.read(notebooksProvider.notifier).deleteNotebook(notebook.id);
+      setState(() {
+        _currentNotebookIndex = 0; // Reset index to avoid out of bounds
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notebooksAsync = ref.watch(notebooksProvider);
 
     return Scaffold(
@@ -27,8 +61,12 @@ class HomeScreen extends ConsumerWidget {
                   child: notebooksAsync.when(
                     data: (notebooks) => NotebookCarousel(
                       notebooks: notebooks,
+                      onPageChanged: (idx) {
+                        setState(() {
+                          _currentNotebookIndex = idx;
+                        });
+                      },
                       onNotebookTap: (notebook) {
-                        // Navegar al visor (Fase 4)
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => NotebookViewerScreen(
@@ -43,12 +81,10 @@ class HomeScreen extends ConsumerWidget {
                     error: (err, stack) => Center(child: Text('Error: $err')),
                   ),
                 ),
-                // Espacio para la barra inferior flotante
                 const SizedBox(height: 100),
               ],
             ),
             
-            // Barra inferior flotante
             Positioned(
               bottom: 0,
               left: 0,
@@ -56,10 +92,9 @@ class HomeScreen extends ConsumerWidget {
               child: Center(
                 child: HomeBottomBar(
                   onAddPressed: () {
-                    // Crear un cuaderno de prueba
                     ref.read(notebooksProvider.notifier).createNotebook(
                       NotebookEntity(
-                        id: 0, // Ignorado al insertar
+                        id: 0,
                         title: 'New Notebook',
                         coverImagePath: null,
                         createdAt: DateTime.now(),
@@ -67,7 +102,10 @@ class HomeScreen extends ConsumerWidget {
                     );
                   },
                   onDeletePressed: () {
-                    // Borrar (lógica a implementar seleccionando el actual)
+                    final currentNotebooks = ref.read(notebooksProvider).valueOrNull ?? [];
+                    if (currentNotebooks.isNotEmpty && _currentNotebookIndex < currentNotebooks.length) {
+                      _confirmAndDelete(currentNotebooks[_currentNotebookIndex]);
+                    }
                   },
                 ),
               ),

@@ -7,10 +7,12 @@ class NotebookCarousel extends StatefulWidget {
     super.key,
     required this.notebooks,
     required this.onNotebookTap,
+    required this.onPageChanged,
   });
 
   final List<NotebookEntity> notebooks;
   final ValueChanged<NotebookEntity> onNotebookTap;
+  final ValueChanged<int> onPageChanged;
 
   @override
   State<NotebookCarousel> createState() => _NotebookCarouselState();
@@ -72,6 +74,7 @@ class _NotebookCarouselState extends State<NotebookCarousel> {
               setState(() {
                 _currentIndex = index;
               });
+              widget.onPageChanged(index);
             },
             itemBuilder: (context, index) {
               final notebook = widget.notebooks[index];

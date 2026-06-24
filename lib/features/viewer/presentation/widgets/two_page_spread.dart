@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:turn_page_transition/turn_page_transition.dart';
 import '../../../sketches/domain/entities/sketch_entity.dart';
 
-class TwoPageSpread extends StatelessWidget {
+class TwoPageSpread extends StatefulWidget {
   const TwoPageSpread({
     super.key,
     required this.sketches,
@@ -11,29 +12,46 @@ class TwoPageSpread extends StatelessWidget {
   });
 
   final List<SketchEntity> sketches;
-  final PageController pageController;
+  final PageController pageController; // Ignorado por TurnPageView, pero lo dejamos por compatibilidad si se usaba arriba
   final ValueChanged<int> onPageChanged;
 
   @override
+  State<TwoPageSpread> createState() => _TwoPageSpreadState();
+}
+
+class _TwoPageSpreadState extends State<TwoPageSpread> {
+  final _turnController = TurnPageController();
+
+  @override
+  void dispose() {
+    _turnController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (sketches.isEmpty) {
-      return const Center(child: Text('No pages yet. Add some sketches!'));
+    if (widget.sketches.isEmpty) {
+      return const Center(child: Text('No pages yet. Tap + to add some!'));
     }
 
-    final spreadCount = (sketches.length / 2).ceil();
+    final spreadCount = (widget.sketches.length / 2).ceil();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 32.0),
-      child: PageView.builder(
-        controller: pageController,
-        onPageChanged: onPageChanged,
-        itemCount: spreadCount,
+      child: TurnPageView.builder(
+        controller: _turnController,
+        itemCount: spreadCount == 0 ? 1 : spreadCount,
+        useOnTap: false, // Desactivamos toque para avanzar por si interfiere con gestos
+        onSwipe: (isForward) {
+          widget.onPageChanged(_turnController.currentIndex);
+        },
+        overleafColorBuilder: (index) => const Color(0xFFEBE6D8),
         itemBuilder: (context, index) {
           final leftIndex = index * 2;
           final rightIndex = leftIndex + 1;
 
-          final leftSketch = leftIndex < sketches.length ? sketches[leftIndex] : null;
-          final rightSketch = rightIndex < sketches.length ? sketches[rightIndex] : null;
+          final leftSketch = leftIndex < widget.sketches.length ? widget.sketches[leftIndex] : null;
+          final rightSketch = rightIndex < widget.sketches.length ? widget.sketches[rightIndex] : null;
 
           return _BookSpread(
             leftSketch: leftSketch,
@@ -70,7 +88,7 @@ class _BookSpread extends StatelessWidget {
         Expanded(
           child: _StackedPage(
             isLeft: true,
-            hasStack: !isFirstSpread, // Mostrar efecto apilado si hay hojas antes
+            hasStack: !isFirstSpread,
             child: _buildPageContent(leftSketch),
           ),
         ),
@@ -96,7 +114,7 @@ class _BookSpread extends StatelessWidget {
         Expanded(
           child: _StackedPage(
             isLeft: false,
-            hasStack: !isLastSpread, // Mostrar efecto apilado si hay hojas después
+            hasStack: !isLastSpread,
             child: _buildPageContent(rightSketch),
           ),
         ),
@@ -107,14 +125,14 @@ class _BookSpread extends StatelessWidget {
   Widget _buildPageContent(SketchEntity? sketch) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFFDFBF7), // Color base de la hoja
+        color: Color(0xFFFDFBF7),
       ),
       child: sketch != null
           ? Image.file(
               File(sketch.imagePath),
               fit: BoxFit.contain,
             )
-          : null, // Hoja vacía si no hay boceto en este lado
+          : null,
     );
   }
 }
@@ -132,10 +150,8 @@ class _StackedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Si no hay stack (ej. primera página izq o última der), mostramos directo
     final stackOffset = hasStack ? 6.0 : 0.0;
     
-    // Radios de los bordes redondeados (las esquinas exteriores de la página)
     final borderRadius = isLeft
         ? const BorderRadius.only(
             topLeft: Radius.circular(16),
@@ -150,7 +166,6 @@ class _StackedPage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (hasStack) ...[
-          // Capa inferior 2
           Positioned(
             top: 8, bottom: 8,
             left: isLeft ? 0 : stackOffset * 2,
@@ -163,7 +178,6 @@ class _StackedPage extends StatelessWidget {
               ),
             ),
           ),
-          // Capa inferior 1
           Positioned(
             top: 4, bottom: 4,
             left: isLeft ? stackOffset : stackOffset,
@@ -177,7 +191,6 @@ class _StackedPage extends StatelessWidget {
             ),
           ),
         ],
-        // Hoja Principal
         Positioned(
           top: 0, bottom: 0,
           left: isLeft ? stackOffset * 2 : 0,
