@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:page_curl_effect/page_curl_effect.dart';
 import '../../../sketches/domain/entities/sketch_entity.dart';
 
-class TwoPageSpread extends StatelessWidget {
+class TwoPageSpread extends StatefulWidget {
   const TwoPageSpread({
     super.key,
     required this.sketches,
@@ -11,105 +12,112 @@ class TwoPageSpread extends StatelessWidget {
   });
 
   final List<SketchEntity> sketches;
-  final PageController pageController;
+  final PageController pageController; 
   final ValueChanged<int> onPageChanged;
 
   @override
+  State<TwoPageSpread> createState() => _TwoPageSpreadState();
+}
+
+class _TwoPageSpreadState extends State<TwoPageSpread> {
+  PageCurlController? _pageCurlController;
+  int _currentIndex = 0;
+
+  @override
+  void didUpdateWidget(TwoPageSpread oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sketches.length != widget.sketches.length) {
+      _pageCurlController = null; // Fuerza a recrearlo en el build
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (sketches.isEmpty) {
-      return const Center(child: Text('No pages yet. Add some sketches!'));
+    if (widget.sketches.isEmpty) {
+      return const Center(child: Text('No pages yet. Tap + to add some!'));
     }
 
-    // Calculamos el número total de "pares" (spreads). 
-    // Cada spread muestra la página izquierda (par) y derecha (impar).
-    final spreadCount = (sketches.length / 2).ceil();
-
-    return PageView.builder(
-      controller: pageController,
-      onPageChanged: onPageChanged,
-      itemCount: spreadCount,
-      itemBuilder: (context, index) {
-        final leftIndex = index * 2;
-        final rightIndex = leftIndex + 1;
-
-        final leftSketch = leftIndex < sketches.length ? sketches[leftIndex] : null;
-        final rightSketch = rightIndex < sketches.length ? sketches[rightIndex] : null;
-
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Borde de páginas apiladas a la izquierda (solo si no es la primera página)
-            if (index > 0) _buildStackedEdge(isLeft: true),
-            
-            // Página Izquierda
-            Expanded(
-              child: _buildPage(leftSketch, context, isLeft: true),
-            ),
-            
-            // "Lomo" del libro (sombra en el medio)
-            Container(
-              width: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.black.withValues(alpha: 0.1),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.1),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 32.0),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          _pageCurlController ??= PageCurlController(
+            Size(constraints.maxWidth, constraints.maxHeight),
+            pageCurlIndex: _currentIndex,
+            numberOfPage: widget.sketches.isEmpty ? 1 : widget.sketches.length,
+          );
+          
+          return Stack(
+            children: [
+              // Efecto visual de cuaderno base
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2EDDF),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
                   ],
-                  stops: const [0.0, 0.5, 1.0],
                 ),
               ),
-            ),
+              
+              // Lomo de libro centrado visual
+              Center(
+                child: Container(
+                  width: 10,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withValues(alpha: 0.1),
+                        Colors.black.withValues(alpha: 0.0),
+                        Colors.black.withValues(alpha: 0.1),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
-            // Página Derecha
-            Expanded(
-              child: _buildPage(rightSketch, context, isLeft: false),
-            ),
-
-            // Borde de páginas apiladas a la derecha (solo si no es la última página)
-            if (index < spreadCount - 1) _buildStackedEdge(isLeft: false),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildPage(SketchEntity? sketch, BuildContext context, {required bool isLeft}) {
-    if (sketch == null) {
-      return Container(
-        color: const Color(0xFFF0EAD6), // Color papel
-      );
-    }
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFFF0EAD6), // Color papel base
-      ),
-      child: Image.file(
-        File(sketch.imagePath),
-        fit: BoxFit.contain,
-      ),
-    );
-  }
-
-  Widget _buildStackedEdge({required bool isLeft}) {
-    // Simula el grosor de las hojas debajo
-    return Container(
-      width: 12,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8E2CE),
-        border: Border(
-          left: isLeft ? BorderSide(color: Colors.black.withValues(alpha: 0.1)) : BorderSide.none,
-          right: !isLeft ? BorderSide(color: Colors.black.withValues(alpha: 0.1)) : BorderSide.none,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: Offset(isLeft ? 2 : -2, 0),
-          )
-        ]
+              // Animación de Curl Effect
+              PageCurlEffect(
+                pageCurlController: _pageCurlController!,
+                pageBuilder: (context, index) {
+                  final sketch = widget.sketches[index];
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFDFBF7), // Color de la hoja base
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.file(
+                      File(sketch.imagePath),
+                      fit: BoxFit.contain,
+                    ),
+                  );
+                },
+                onForwardComplete: () {
+                  setState(() {
+                    _currentIndex = _pageCurlController!.pageCurlIndex;
+                  });
+                  widget.onPageChanged(_currentIndex);
+                },
+                onBackwardComplete: () {
+                  setState(() {
+                    _currentIndex = _pageCurlController!.pageCurlIndex;
+                  });
+                  widget.onPageChanged(_currentIndex);
+                },
+              ),
+            ],
+          );
+        },
       ),
     );
   }

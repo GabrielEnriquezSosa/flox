@@ -46,10 +46,8 @@ class _EditSketchesModalState extends ConsumerState<EditSketchesModal> {
                 // Usamos ReorderableListView para drag and drop nativo
                 return ReorderableListView.builder(
                   itemCount: sketches.length,
-                  onReorder: (oldIndex, newIndex) {
-                    if (oldIndex < newIndex) {
-                      newIndex -= 1;
-                    }
+                  onReorderItem: (oldIndex, newIndex) {
+                    // onReorderItem ya maneja el ajuste de índice automáticamente
                     final updatedList = List<SketchEntity>.from(sketches);
                     final item = updatedList.removeAt(oldIndex);
                     updatedList.insert(newIndex, item);

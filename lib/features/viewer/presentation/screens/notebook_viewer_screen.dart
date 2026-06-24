@@ -65,29 +65,26 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
     final currentCount = sketchesAsync.valueOrNull?.length ?? 0;
 
     final newSketch = SketchEntity(
-      id: 0, // Ignorado por Drift al insertar
+      id: 0,
       notebookId: widget.notebookId,
-      imagePath: '', // Se sobreescribe en el repositorio con el path final
+      imagePath: '', 
       orderIndex: currentCount,
       createdAt: DateTime.now(),
     );
 
-    // Agregar el boceto
     await ref.read(sketchesProvider(widget.notebookId).notifier).addSketch(newSketch, xFile.path);
-
-    // Opcional: Navegar a la última página si quisiéramos, pero por ahora 
-    // se agregará al final y el StreamBuilder (AsyncNotifier) lo actualizará automáticamente.
   }
 
   @override
   Widget build(BuildContext context) {
     final sketchesAsync = ref.watch(sketchesProvider(widget.notebookId));
+    final pagesCount = sketchesAsync.valueOrNull?.length ?? 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0EAD6), // Color papel base
+      // Un color que simula textura de lienzo muy suave
+      backgroundColor: const Color(0xFFF7F5F0), 
       body: GestureDetector(
         onTap: _toggleMenus,
-        // Pinch to zoom out gesture implementation (esbozo)
         onScaleUpdate: (details) {
           if (details.scale < 0.8) {
             Navigator.of(context).pop();
@@ -95,16 +92,14 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
         },
         child: Stack(
           children: [
-            // Contenido Principal: El visor de hojas
+            // Contenido Principal: El visor de hojas estilo spread
             Positioned.fill(
               child: SafeArea(
                 child: sketchesAsync.when(
                   data: (sketches) => TwoPageSpread(
                     sketches: sketches,
                     pageController: _pageController,
-                    onPageChanged: (idx) {
-                      // Usar si necesitamos saber la página
-                    },
+                    onPageChanged: (idx) {},
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, st) => Center(child: Text('Error: $e')),
@@ -112,7 +107,7 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
               ),
             ),
 
-            // Menús superpuestos (Animados para desvanecer)
+            // Menús superpuestos
             AnimatedOpacity(
               opacity: _showMenus ? 1.0 : 0.0,
               duration: const Duration(milliseconds: 300),
@@ -121,29 +116,71 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                 child: SafeArea(
                   child: Column(
                     children: [
-                      // Top Bar
+                      // Top Bar (Exactamente como el diseño)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircularActionButton(
-                              icon: Icons.arrow_back_rounded,
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                            Text(
-                              widget.notebookTitle,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
+                            // Left Buttons
                             Row(
                               children: [
+                                CircularActionButton(
+                                  icon: Icons.arrow_back_rounded,
+                                  onPressed: () => Navigator.of(context).pop(),
+                                ),
+                                const SizedBox(width: 12),
                                 CircularActionButton(
                                   icon: Icons.grid_view_rounded,
                                   onPressed: _openEditModal,
                                 ),
-                                const SizedBox(width: 12),
+                              ],
+                            ),
+                            
+                            // Center Title & Subtitle
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    widget.notebookTitle,
+                                    style: const TextStyle(
+                                      color: Color(0xFF6B7264), // Tono gris/verdoso
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(Icons.pages_outlined, size: 14, color: Color(0xFF6B7264)),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '$pagesCount Pages',
+                                        style: const TextStyle(
+                                          color: Color(0xFF6B7264),
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Right Buttons
+                            Row(
+                              children: [
                                 CircularActionButton(
                                   icon: Icons.search_rounded,
+                                  onPressed: () {},
+                                ),
+                                const SizedBox(width: 12),
+                                CircularActionButton(
+                                  icon: Icons.menu_rounded,
                                   onPressed: () {},
                                 ),
                               ],
@@ -151,28 +188,43 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                           ],
                         ),
                       ),
+                      
                       const Spacer(),
-                      // Bottom Bar (Acciones)
+                      
+                      // Bottom Action Buttons
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 24.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularActionButton(
-                              icon: Icons.ios_share_rounded,
-                              onPressed: () {},
-                            ),
-                            const SizedBox(width: 16),
-                            CircularActionButton(
-                              icon: Icons.photo_library_rounded,
-                              onPressed: () => _pickAndAddImage(ImageSource.gallery),
-                            ),
-                            const SizedBox(width: 16),
-                            CircularActionButton(
-                              icon: Icons.camera_alt_rounded,
-                              onPressed: () => _pickAndAddImage(ImageSource.camera),
-                            ),
-                          ],
+                        padding: const EdgeInsets.only(bottom: 32.0),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF869981).withValues(alpha: 0.9), // Verde oliva sólido para la caja flotante
+                            borderRadius: BorderRadius.circular(40),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularActionButton(
+                                icon: Icons.ios_share_rounded,
+                                iconColor: Colors.white,
+                                backgroundColor: Colors.transparent,
+                                onPressed: () {},
+                              ),
+                              const SizedBox(width: 8),
+                              CircularActionButton(
+                                icon: Icons.photo_library_rounded,
+                                iconColor: Colors.white,
+                                backgroundColor: Colors.transparent,
+                                onPressed: () => _pickAndAddImage(ImageSource.gallery),
+                              ),
+                              const SizedBox(width: 8),
+                              CircularActionButton(
+                                icon: Icons.camera_alt_rounded,
+                                iconColor: Colors.white,
+                                backgroundColor: Colors.transparent,
+                                onPressed: () => _pickAndAddImage(ImageSource.camera),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
