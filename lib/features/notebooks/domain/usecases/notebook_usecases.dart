@@ -19,7 +19,7 @@ class DeleteNotebookUseCase {
   final NotebookRepository _repository;
   DeleteNotebookUseCase(this._repository);
 
-  Future<void> call(String id) => _repository.deleteNotebook(id);
+  Future<void> call(int id) => _repository.deleteNotebook(id);
 }
 
 class UpdateNotebookUseCase {

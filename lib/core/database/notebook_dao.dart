@@ -38,6 +38,16 @@ class NotebookDao extends DatabaseAccessor<AppDatabase>
     return into(notebooks).insert(companion);
   }
 
+  /// Gets a single notebook by its id.
+  Future<Notebook?> getNotebookById(int id) {
+    return (select(notebooks)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  /// Updates an existing notebook.
+  Future<bool> updateNotebook(NotebooksCompanion companion) {
+    return update(notebooks).replace(companion);
+  }
+
   /// Deletes the notebook with the given [id].
   /// The CASCADE constraint in the database automatically removes
   /// all associated sketches.

@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart' show Value, OrderingTerm;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flox/core/database/database.dart';
@@ -25,31 +24,42 @@ void main() {
   });
 
   group('NotebookDao', () {
-    test('getAllNotebooks returns empty list when no notebooks exist', () async {
-      final result = await notebookDao.getAllNotebooks();
-      expect(result, isEmpty);
-    });
+    test(
+      'getAllNotebooks returns empty list when no notebooks exist',
+      () async {
+        final result = await notebookDao.getAllNotebooks();
+        expect(result, isEmpty);
+      },
+    );
 
-    test('getAllNotebooks returns notebooks ordered by createdAt descending',
-        () async {
-      // Use explicit createdAt values to guarantee deterministic ordering
-      final older = DateTime(2026, 1, 1);
-      final newer = DateTime(2026, 6, 1);
+    test(
+      'getAllNotebooks returns notebooks ordered by createdAt descending',
+      () async {
+        // Use explicit createdAt values to guarantee deterministic ordering
+        final older = DateTime(2026, 1, 1);
+        final newer = DateTime(2026, 6, 1);
 
-      await notebookDao.insertNotebook(
-        NotebooksCompanion(title: const Value('Notebook A'), createdAt: Value(older)),
-      );
-      await notebookDao.insertNotebook(
-        NotebooksCompanion(title: const Value('Notebook B'), createdAt: Value(newer)),
-      );
+        await notebookDao.insertNotebook(
+          NotebooksCompanion(
+            title: const Value('Notebook A'),
+            createdAt: Value(older),
+          ),
+        );
+        await notebookDao.insertNotebook(
+          NotebooksCompanion(
+            title: const Value('Notebook B'),
+            createdAt: Value(newer),
+          ),
+        );
 
-      final result = await notebookDao.getAllNotebooks();
+        final result = await notebookDao.getAllNotebooks();
 
-      expect(result.length, 2);
-      // Newest first (Notebook B has later createdAt)
-      expect(result.first.title, 'Notebook B');
-      expect(result.last.title, 'Notebook A');
-    });
+        expect(result.length, 2);
+        // Newest first (Notebook B has later createdAt)
+        expect(result.first.title, 'Notebook B');
+        expect(result.last.title, 'Notebook A');
+      },
+    );
 
     test('insertNotebook returns auto-incremented id', () async {
       final id1 = await notebookDao.insertNotebook(
@@ -99,35 +109,39 @@ void main() {
       );
     });
 
-    test('getSketchesForNotebook returns empty list when no sketches exist',
-        () async {
-      final result = await sketchDao.getSketchesForNotebook(notebookId);
-      expect(result, isEmpty);
-    });
+    test(
+      'getSketchesForNotebook returns empty list when no sketches exist',
+      () async {
+        final result = await sketchDao.getSketchesForNotebook(notebookId);
+        expect(result, isEmpty);
+      },
+    );
 
-    test('getSketchesForNotebook returns sketches ordered by orderIndex',
-        () async {
-      await sketchDao.insertSketch(
-        SketchesCompanion.insert(
-          notebookId: notebookId,
-          imagePath: '/sketches/p2.jpg',
-          orderIndex: 2,
-        ),
-      );
-      await sketchDao.insertSketch(
-        SketchesCompanion.insert(
-          notebookId: notebookId,
-          imagePath: '/sketches/p0.jpg',
-          orderIndex: 0,
-        ),
-      );
+    test(
+      'getSketchesForNotebook returns sketches ordered by orderIndex',
+      () async {
+        await sketchDao.insertSketch(
+          SketchesCompanion.insert(
+            notebookId: notebookId,
+            imagePath: '/sketches/p2.jpg',
+            orderIndex: 2,
+          ),
+        );
+        await sketchDao.insertSketch(
+          SketchesCompanion.insert(
+            notebookId: notebookId,
+            imagePath: '/sketches/p0.jpg',
+            orderIndex: 0,
+          ),
+        );
 
-      final result = await sketchDao.getSketchesForNotebook(notebookId);
+        final result = await sketchDao.getSketchesForNotebook(notebookId);
 
-      expect(result.length, 2);
-      expect(result[0].orderIndex, 0);
-      expect(result[1].orderIndex, 2);
-    });
+        expect(result.length, 2);
+        expect(result[0].orderIndex, 0);
+        expect(result[1].orderIndex, 2);
+      },
+    );
 
     test('insertSketch assigns correct notebookId and imagePath', () async {
       final id = await sketchDao.insertSketch(

@@ -33,16 +33,15 @@ final reorderSketchesUseCaseProvider = FutureProvider<ReorderSketchesUseCase>((r
   return ReorderSketchesUseCase(repo);
 });
 
-// We use a family to provide state per notebook
-final sketchesProvider = AsyncNotifierProviderFamily<SketchesNotifier, List<SketchEntity>, String>(
+final sketchesProvider = AsyncNotifierProviderFamily<SketchesNotifier, List<SketchEntity>, int>(
   SketchesNotifier.new,
 );
 
-class SketchesNotifier extends FamilyAsyncNotifier<List<SketchEntity>, String> {
+class SketchesNotifier extends FamilyAsyncNotifier<List<SketchEntity>, int> {
   StreamSubscription<List<SketchEntity>>? _subscription;
 
   @override
-  FutureOr<List<SketchEntity>> build(String arg) async {
+  FutureOr<List<SketchEntity>> build(int arg) async {
     final watchUseCase = await ref.watch(watchSketchesUseCaseProvider.future);
     
     _subscription?.cancel();
@@ -62,12 +61,12 @@ class SketchesNotifier extends FamilyAsyncNotifier<List<SketchEntity>, String> {
     await useCase(sketch, sourceImagePath);
   }
 
-  Future<void> deleteSketch(String id) async {
+  Future<void> deleteSketch(int id) async {
     final useCase = await ref.read(deleteSketchUseCaseProvider.future);
     await useCase(id);
   }
 
-  Future<void> reorderSketches(List<String> sketchIdsInOrder) async {
+  Future<void> reorderSketches(List<int> sketchIdsInOrder) async {
     final useCase = await ref.read(reorderSketchesUseCaseProvider.future);
     // arg is the notebookId provided to the family
     await useCase(arg, sketchIdsInOrder);

@@ -56,7 +56,7 @@ class NotebooksNotifier extends AsyncNotifier<List<NotebookEntity>> {
     await useCase(notebook);
   }
 
-  Future<void> deleteNotebook(String id) async {
+  Future<void> deleteNotebook(int id) async {
     final useCase = ref.read(deleteNotebookUseCaseProvider);
     await useCase(id);
   }
