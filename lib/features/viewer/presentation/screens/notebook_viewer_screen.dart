@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../home/presentation/widgets/circular_action_button.dart';
+import '../../../sketches/domain/entities/sketch_entity.dart';
 import '../../../sketches/presentation/providers/sketches_provider.dart';
 import '../widgets/edit_sketches_modal.dart';
 import '../widgets/two_page_spread.dart';
@@ -23,6 +25,7 @@ class NotebookViewerScreen extends ConsumerStatefulWidget {
 class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
   bool _showMenus = true;
   late final PageController _pageController;
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
@@ -52,6 +55,28 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
         child: EditSketchesModal(notebookId: widget.notebookId),
       ),
     );
+  }
+
+  Future<void> _pickAndAddImage(ImageSource source) async {
+    final xFile = await _picker.pickImage(source: source);
+    if (xFile == null) return;
+
+    final sketchesAsync = ref.read(sketchesProvider(widget.notebookId));
+    final currentCount = sketchesAsync.valueOrNull?.length ?? 0;
+
+    final newSketch = SketchEntity(
+      id: 0, // Ignorado por Drift al insertar
+      notebookId: widget.notebookId,
+      imagePath: '', // Se sobreescribe en el repositorio con el path final
+      orderIndex: currentCount,
+      createdAt: DateTime.now(),
+    );
+
+    // Agregar el boceto
+    await ref.read(sketchesProvider(widget.notebookId).notifier).addSketch(newSketch, xFile.path);
+
+    // Opcional: Navegar a la última página si quisiéramos, pero por ahora 
+    // se agregará al final y el StreamBuilder (AsyncNotifier) lo actualizará automáticamente.
   }
 
   @override
@@ -127,12 +152,27 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                         ),
                       ),
                       const Spacer(),
-                      // Bottom Bar
+                      // Bottom Bar (Acciones)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 24.0),
-                        child: CircularActionButton(
-                          icon: Icons.ios_share_rounded,
-                          onPressed: () {},
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircularActionButton(
+                              icon: Icons.ios_share_rounded,
+                              onPressed: () {},
+                            ),
+                            const SizedBox(width: 16),
+                            CircularActionButton(
+                              icon: Icons.photo_library_rounded,
+                              onPressed: () => _pickAndAddImage(ImageSource.gallery),
+                            ),
+                            const SizedBox(width: 16),
+                            CircularActionButton(
+                              icon: Icons.camera_alt_rounded,
+                              onPressed: () => _pickAndAddImage(ImageSource.camera),
+                            ),
+                          ],
                         ),
                       ),
                     ],
