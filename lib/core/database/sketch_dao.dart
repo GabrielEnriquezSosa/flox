@@ -34,6 +34,11 @@ class SketchDao extends DatabaseAccessor<AppDatabase> with _$SketchDaoMixin {
     return into(sketches).insert(companion);
   }
 
+  /// Gets a single sketch by its id.
+  Future<SketchRecord?> getSketchById(int id) {
+    return (select(sketches)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
   /// Updates the [orderIndex] of a specific sketch by [id].
   Future<void> updateSketchOrder(int id, int newOrderIndex) async {
     await (update(sketches)..where((t) => t.id.equals(id))).write(
