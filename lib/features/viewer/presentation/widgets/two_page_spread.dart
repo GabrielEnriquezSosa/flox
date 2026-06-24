@@ -20,97 +20,185 @@ class TwoPageSpread extends StatelessWidget {
       return const Center(child: Text('No pages yet. Add some sketches!'));
     }
 
-    // Calculamos el número total de "pares" (spreads). 
-    // Cada spread muestra la página izquierda (par) y derecha (impar).
     final spreadCount = (sketches.length / 2).ceil();
 
-    return PageView.builder(
-      controller: pageController,
-      onPageChanged: onPageChanged,
-      itemCount: spreadCount,
-      itemBuilder: (context, index) {
-        final leftIndex = index * 2;
-        final rightIndex = leftIndex + 1;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 32.0),
+      child: PageView.builder(
+        controller: pageController,
+        onPageChanged: onPageChanged,
+        itemCount: spreadCount,
+        itemBuilder: (context, index) {
+          final leftIndex = index * 2;
+          final rightIndex = leftIndex + 1;
 
-        final leftSketch = leftIndex < sketches.length ? sketches[leftIndex] : null;
-        final rightSketch = rightIndex < sketches.length ? sketches[rightIndex] : null;
+          final leftSketch = leftIndex < sketches.length ? sketches[leftIndex] : null;
+          final rightSketch = rightIndex < sketches.length ? sketches[rightIndex] : null;
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Borde de páginas apiladas a la izquierda (solo si no es la primera página)
-            if (index > 0) _buildStackedEdge(isLeft: true),
-            
-            // Página Izquierda
-            Expanded(
-              child: _buildPage(leftSketch, context, isLeft: true),
+          return _BookSpread(
+            leftSketch: leftSketch,
+            rightSketch: rightSketch,
+            isFirstSpread: index == 0,
+            isLastSpread: index == spreadCount - 1,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BookSpread extends StatelessWidget {
+  const _BookSpread({
+    required this.leftSketch,
+    required this.rightSketch,
+    required this.isFirstSpread,
+    required this.isLastSpread,
+  });
+
+  final SketchEntity? leftSketch;
+  final SketchEntity? rightSketch;
+  final bool isFirstSpread;
+  final bool isLastSpread;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Left Page
+        Expanded(
+          child: _StackedPage(
+            isLeft: true,
+            hasStack: !isFirstSpread, // Mostrar efecto apilado si hay hojas antes
+            child: _buildPageContent(leftSketch),
+          ),
+        ),
+        
+        // Center Crease (Lomo)
+        Container(
+          width: 6,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.black.withValues(alpha: 0.15),
+                Colors.black.withValues(alpha: 0.05),
+                Colors.black.withValues(alpha: 0.0),
+                Colors.black.withValues(alpha: 0.05),
+                Colors.black.withValues(alpha: 0.15),
+              ],
+              stops: const [0.0, 0.2, 0.5, 0.8, 1.0],
             ),
-            
-            // "Lomo" del libro (sombra en el medio)
-            Container(
-              width: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.black.withValues(alpha: 0.1),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.1),
-                  ],
-                  stops: const [0.0, 0.5, 1.0],
-                ),
-              ),
-            ),
+          ),
+        ),
 
-            // Página Derecha
-            Expanded(
-              child: _buildPage(rightSketch, context, isLeft: false),
-            ),
-
-            // Borde de páginas apiladas a la derecha (solo si no es la última página)
-            if (index < spreadCount - 1) _buildStackedEdge(isLeft: false),
-          ],
-        );
-      },
+        // Right Page
+        Expanded(
+          child: _StackedPage(
+            isLeft: false,
+            hasStack: !isLastSpread, // Mostrar efecto apilado si hay hojas después
+            child: _buildPageContent(rightSketch),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildPage(SketchEntity? sketch, BuildContext context, {required bool isLeft}) {
-    if (sketch == null) {
-      return Container(
-        color: const Color(0xFFF0EAD6), // Color papel
-      );
-    }
-
+  Widget _buildPageContent(SketchEntity? sketch) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFF0EAD6), // Color papel base
+        color: Color(0xFFFDFBF7), // Color base de la hoja
       ),
-      child: Image.file(
-        File(sketch.imagePath),
-        fit: BoxFit.contain,
-      ),
+      child: sketch != null
+          ? Image.file(
+              File(sketch.imagePath),
+              fit: BoxFit.contain,
+            )
+          : null, // Hoja vacía si no hay boceto en este lado
     );
   }
+}
 
-  Widget _buildStackedEdge({required bool isLeft}) {
-    // Simula el grosor de las hojas debajo
-    return Container(
-      width: 12,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8E2CE),
-        border: Border(
-          left: isLeft ? BorderSide(color: Colors.black.withValues(alpha: 0.1)) : BorderSide.none,
-          right: !isLeft ? BorderSide(color: Colors.black.withValues(alpha: 0.1)) : BorderSide.none,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: Offset(isLeft ? 2 : -2, 0),
+class _StackedPage extends StatelessWidget {
+  const _StackedPage({
+    required this.isLeft,
+    required this.hasStack,
+    required this.child,
+  });
+
+  final bool isLeft;
+  final bool hasStack;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Si no hay stack (ej. primera página izq o última der), mostramos directo
+    final stackOffset = hasStack ? 6.0 : 0.0;
+    
+    // Radios de los bordes redondeados (las esquinas exteriores de la página)
+    final borderRadius = isLeft
+        ? const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            bottomLeft: Radius.circular(16),
           )
-        ]
-      ),
+        : const BorderRadius.only(
+            topRight: Radius.circular(16),
+            bottomRight: Radius.circular(16),
+          );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (hasStack) ...[
+          // Capa inferior 2
+          Positioned(
+            top: 8, bottom: 8,
+            left: isLeft ? 0 : stackOffset * 2,
+            right: isLeft ? stackOffset * 2 : 0,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFEBE6D8),
+                borderRadius: borderRadius,
+                border: Border.all(color: Colors.black.withValues(alpha: 0.1)),
+              ),
+            ),
+          ),
+          // Capa inferior 1
+          Positioned(
+            top: 4, bottom: 4,
+            left: isLeft ? stackOffset : stackOffset,
+            right: isLeft ? stackOffset : stackOffset,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2EDDF),
+                borderRadius: borderRadius,
+                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+              ),
+            ),
+          ),
+        ],
+        // Hoja Principal
+        Positioned(
+          top: 0, bottom: 0,
+          left: isLeft ? stackOffset * 2 : 0,
+          right: isLeft ? 0 : stackOffset * 2,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFDFBF7),
+              borderRadius: borderRadius,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: Offset(isLeft ? -2 : 2, 4),
+                )
+              ],
+            ),
+            child: child,
+          ),
+        ),
+      ],
     );
   }
 }
