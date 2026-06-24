@@ -12,29 +12,39 @@ class SketchRepositoryImpl implements SketchRepository {
 
   @override
   Stream<List<SketchEntity>> watchSketchesByNotebook(int notebookId) {
-    return _dao.watchSketchesForNotebook(notebookId).map((records) => records
-        .map((r) => SketchEntity(
-              id: r.id,
-              notebookId: r.notebookId,
-              imagePath: r.imagePath,
-              orderIndex: r.orderIndex,
-              createdAt: r.createdAt,
-            ))
-        .toList());
+    return _dao
+        .watchSketchesForNotebook(notebookId)
+        .map(
+          (records) => records
+              .map(
+                (r) => SketchEntity(
+                  id: r.id,
+                  notebookId: r.notebookId,
+                  imagePath: r.imagePath,
+                  orderIndex: r.orderIndex,
+                  createdAt: r.createdAt,
+                ),
+              )
+              .toList(),
+        );
   }
 
   @override
   Future<void> addSketch(SketchEntity sketch, String sourceImagePath) async {
     // 1. Guardar la imagen físicamente con compresión
-    final savedPath = await _storageService.saveCompressedImage(sourceImagePath);
-    
+    final savedPath = await _storageService.saveCompressedImage(
+      sourceImagePath,
+    );
+
     // 2. Insertar en la BD
-    await _dao.insertSketch(SketchesCompanion.insert(
-      notebookId: sketch.notebookId,
-      imagePath: savedPath,
-      orderIndex: sketch.orderIndex,
-      createdAt: Value(sketch.createdAt),
-    ));
+    await _dao.insertSketch(
+      SketchesCompanion.insert(
+        notebookId: sketch.notebookId,
+        imagePath: savedPath,
+        orderIndex: sketch.orderIndex,
+        createdAt: Value(sketch.createdAt),
+      ),
+    );
   }
 
   @override
@@ -47,7 +57,10 @@ class SketchRepositoryImpl implements SketchRepository {
   }
 
   @override
-  Future<void> reorderSketches(int notebookId, List<int> sketchIdsInOrder) async {
+  Future<void> reorderSketches(
+    int notebookId,
+    List<int> sketchIdsInOrder,
+  ) async {
     for (int i = 0; i < sketchIdsInOrder.length; i++) {
       await _dao.updateSketchOrder(sketchIdsInOrder[i], i);
     }
