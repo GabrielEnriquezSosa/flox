@@ -29,6 +29,7 @@ dependencies:
   image_picker: ^1.2.2
   page_flip_builder: ^0.1.4
   turn_page_transition: ^0.5.0
+  page_curl_effect: ^1.0.2
 
 dev_dependencies:
   flutter_test:
