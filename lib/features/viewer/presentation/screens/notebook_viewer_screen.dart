@@ -141,6 +141,7 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                             // Center Title & Subtitle
                             Expanded(
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     widget.notebookTitle,
