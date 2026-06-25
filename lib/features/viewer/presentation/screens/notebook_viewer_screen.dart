@@ -81,8 +81,7 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
     final pagesCount = sketchesAsync.valueOrNull?.length ?? 0;
 
     return Scaffold(
-      // Un color que simula textura de lienzo muy suave
-      backgroundColor: const Color(0xFFF7F5F0), 
+      backgroundColor: const Color(0xFFF3EFE9), 
       body: GestureDetector(
         onTap: _toggleMenus,
         onScaleUpdate: (details) {
@@ -92,7 +91,7 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
         },
         child: Stack(
           children: [
-            // Contenido Principal: El visor de hojas estilo spread
+            // Contenido Principal: El visor de hojas 3D CoverFlow
             Positioned.fill(
               child: SafeArea(
                 child: sketchesAsync.when(
@@ -116,71 +115,42 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                 child: SafeArea(
                   child: Column(
                     children: [
-                      // Top Bar (Exactamente como el diseño)
+                      // Top Bar
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Left Buttons
                             Row(
                               children: [
                                 CircularActionButton(
                                   icon: Icons.arrow_back_rounded,
+                                  iconColor: Colors.white,
+                                  backgroundColor: const Color(0xFF7D8F7B),
                                   onPressed: () => Navigator.of(context).pop(),
                                 ),
                                 const SizedBox(width: 12),
                                 CircularActionButton(
                                   icon: Icons.grid_view_rounded,
+                                  iconColor: Colors.white,
+                                  backgroundColor: const Color(0xFF7D8F7B),
                                   onPressed: _openEditModal,
                                 ),
                               ],
                             ),
-                            
-                            // Center Title & Subtitle
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    widget.notebookTitle,
-                                    style: const TextStyle(
-                                      color: Color(0xFF6B7264), // Tono gris/verdoso
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(Icons.pages_outlined, size: 14, color: Color(0xFF6B7264)),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '$pagesCount Pages',
-                                        style: const TextStyle(
-                                          color: Color(0xFF6B7264),
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Right Buttons
                             Row(
                               children: [
                                 CircularActionButton(
                                   icon: Icons.search_rounded,
+                                  iconColor: Colors.white,
+                                  backgroundColor: const Color(0xFF7D8F7B),
                                   onPressed: () {},
                                 ),
                                 const SizedBox(width: 12),
                                 CircularActionButton(
                                   icon: Icons.menu_rounded,
+                                  iconColor: Colors.white,
+                                  backgroundColor: const Color(0xFF7D8F7B),
                                   onPressed: () {},
                                 ),
                               ],
@@ -189,42 +159,97 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
                         ),
                       ),
                       
+                      const SizedBox(height: 12),
+                      // Center Title & Subtitle
+                      Text(
+                        widget.notebookTitle,
+                        style: const TextStyle(
+                          color: Color(0xFF7D8F7B),
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.edit_off_outlined, size: 16, color: Color(0xFF7D8F7B)),
+                          const SizedBox(width: 6),
+                          Text(
+                            '$pagesCount Pages',
+                            style: const TextStyle(
+                              color: Color(0xFF7D8F7B),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      
                       const Spacer(),
                       
-                      // Bottom Action Buttons
+                      // Bottom Action Buttons (4 botones redondos separados como en el video)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 32.0),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF869981).withValues(alpha: 0.9), // Verde oliva sólido para la caja flotante
-                            borderRadius: BorderRadius.circular(40),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircularActionButton(
-                                icon: Icons.ios_share_rounded,
-                                iconColor: Colors.white,
-                                backgroundColor: Colors.transparent,
-                                onPressed: () {},
-                              ),
-                              const SizedBox(width: 8),
-                              CircularActionButton(
-                                icon: Icons.photo_library_rounded,
-                                iconColor: Colors.white,
-                                backgroundColor: Colors.transparent,
-                                onPressed: () => _pickAndAddImage(ImageSource.gallery),
-                              ),
-                              const SizedBox(width: 8),
-                              CircularActionButton(
-                                icon: Icons.camera_alt_rounded,
-                                iconColor: Colors.white,
-                                backgroundColor: Colors.transparent,
-                                onPressed: () => _pickAndAddImage(ImageSource.camera),
-                              ),
-                            ],
-                          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircularActionButton(
+                              icon: Icons.more_horiz_rounded,
+                              iconColor: const Color(0xFF7D8F7B),
+                              backgroundColor: Colors.white,
+                              onPressed: () {},
+                            ),
+                            const SizedBox(width: 16),
+                            CircularActionButton(
+                              icon: Icons.ios_share_rounded,
+                              iconColor: const Color(0xFF7D8F7B),
+                              backgroundColor: Colors.white,
+                              onPressed: () {},
+                            ),
+                            const SizedBox(width: 16),
+                            CircularActionButton(
+                              icon: Icons.delete_outline_rounded,
+                              iconColor: const Color(0xFF7D8F7B),
+                              backgroundColor: Colors.white,
+                              onPressed: () {},
+                            ),
+                            const SizedBox(width: 16),
+                            CircularActionButton(
+                              icon: Icons.add_rounded,
+                              iconColor: const Color(0xFF7D8F7B),
+                              backgroundColor: Colors.white,
+                              onPressed: () {
+                                showModalBottomSheet(
+                                  context: context,
+                                  builder: (_) => SafeArea(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ListTile(
+                                          leading: const Icon(Icons.photo_library),
+                                          title: const Text('Galería'),
+                                          onTap: () {
+                                            Navigator.pop(context);
+                                            _pickAndAddImage(ImageSource.gallery);
+                                          },
+                                        ),
+                                        ListTile(
+                                          leading: const Icon(Icons.camera_alt),
+                                          title: const Text('Cámara'),
+                                          onTap: () {
+                                            Navigator.pop(context);
+                                            _pickAndAddImage(ImageSource.camera);
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ],
