@@ -23,7 +23,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Notebook?'),
-        content: Text('Are you sure you want to delete "${notebook.title}"?\n\nThis will also delete all pages inside it. This action cannot be undone.'),
+        content: Text(
+          '¿Estás segura de que quieres eliminar? "${notebook.title}"?\n\nEsto también eliminará todas las páginas que contiene. Esta acción no se puede deshacer.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -77,14 +79,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         );
                       },
                     ),
-                    loading: () => const Center(child: CircularProgressIndicator()),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                     error: (err, stack) => Center(child: Text('Error: $err')),
                   ),
                 ),
                 const SizedBox(height: 100),
               ],
             ),
-            
+
             Positioned(
               bottom: 0,
               left: 0,
@@ -92,19 +95,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Center(
                 child: HomeBottomBar(
                   onAddPressed: () {
-                    ref.read(notebooksProvider.notifier).createNotebook(
-                      NotebookEntity(
-                        id: 0,
-                        title: 'New Notebook',
-                        coverImagePath: null,
-                        createdAt: DateTime.now(),
-                      ),
-                    );
+                    ref
+                        .read(notebooksProvider.notifier)
+                        .createNotebook(
+                          NotebookEntity(
+                            id: 0,
+                            title: 'New Notebook',
+                            coverImagePath: null,
+                            createdAt: DateTime.now(),
+                          ),
+                        );
                   },
                   onDeletePressed: () {
-                    final currentNotebooks = ref.read(notebooksProvider).valueOrNull ?? [];
-                    if (currentNotebooks.isNotEmpty && _currentNotebookIndex < currentNotebooks.length) {
-                      _confirmAndDelete(currentNotebooks[_currentNotebookIndex]);
+                    final currentNotebooks =
+                        ref.read(notebooksProvider).valueOrNull ?? [];
+                    if (currentNotebooks.isNotEmpty &&
+                        _currentNotebookIndex < currentNotebooks.length) {
+                      _confirmAndDelete(
+                        currentNotebooks[_currentNotebookIndex],
+                      );
                     }
                   },
                 ),

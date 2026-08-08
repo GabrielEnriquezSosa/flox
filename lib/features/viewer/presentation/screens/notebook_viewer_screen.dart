@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -58,21 +59,42 @@ class _NotebookViewerScreenState extends ConsumerState<NotebookViewerScreen> {
   }
 
   Future<void> _pickAndAddImage(ImageSource source) async {
-    final xFile = await _picker.pickImage(source: source);
-    if (xFile == null) return;
+    try {
+      if (defaultTargetPlatform == TargetPlatform.macOS && source == ImageSource.camera) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('La cámara no está disponible en macOS. Usa la Galería.'),
+            ),
+          );
+        }
+        return;
+      }
 
-    final sketchesAsync = ref.read(sketchesProvider(widget.notebookId));
-    final currentCount = sketchesAsync.valueOrNull?.length ?? 0;
+      final xFile = await _picker.pickImage(source: source);
+      if (xFile == null) return;
 
-    final newSketch = SketchEntity(
-      id: 0,
-      notebookId: widget.notebookId,
-      imagePath: '', 
-      orderIndex: currentCount,
-      createdAt: DateTime.now(),
-    );
+      final sketchesAsync = ref.read(sketchesProvider(widget.notebookId));
+      final currentCount = sketchesAsync.valueOrNull?.length ?? 0;
 
-    await ref.read(sketchesProvider(widget.notebookId).notifier).addSketch(newSketch, xFile.path);
+      final newSketch = SketchEntity(
+        id: 0,
+        notebookId: widget.notebookId,
+        imagePath: '', 
+        orderIndex: currentCount,
+        createdAt: DateTime.now(),
+      );
+
+      await ref.read(sketchesProvider(widget.notebookId).notifier).addSketch(newSketch, xFile.path);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al seleccionar imagen: $e'),
+          ),
+        );
+      }
+    }
   }
 
   @override
